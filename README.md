@@ -265,3 +265,7 @@ wrangler deploy
 ## License
 
 MIT
+
+## 认可社区
+
+<a href="https://linux.do"><img src="https://cdn3.ldstatic.com/original/4X/d/1/4/d146c68151340881c884d95e0da4acdf369258c6.png" alt="LINUX DO" height="32"></a>
