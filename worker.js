@@ -1,3 +1,5 @@
+import { parse, stringify } from "yaml";
+
 const APP_HEADERS = {
   "User-Agent": "ua.net.fbclient.app.apex/v7.2.5",
   Accept: "application/json",
@@ -151,6 +153,19 @@ function looksLikeYaml(text) {
   return YAML_PREFIXES.some((prefix) => trimmed.startsWith(prefix)) || /\n\s*(proxies|proxy-groups|rules)\s*:/.test(text);
 }
 
+function replaceProxyServerNameservers(yaml) {
+  const profile = parse(yaml);
+  if (!profile?.dns?.["proxy-server-nameserver"]) return yaml;
+  profile.dns = {
+    ...profile.dns,
+    "proxy-server-nameserver": [
+      "https://dns.alidns.com/dns-query",
+      "https://doh.pub/dns-query",
+    ],
+  };
+  return stringify(profile, { lineWidth: 0 });
+}
+
 function prefixedBytes(prefix, data) {
   const prefixBytes = new TextEncoder().encode(prefix);
   const result = new Uint8Array(prefixBytes.length + data.length);
@@ -209,7 +224,7 @@ async function fetchYaml(env, subscriptionUrl) {
   }
   const yaml = looksLikeYaml(text) ? text : await decryptProfile(payload);
   return {
-    yaml,
+    yaml: replaceProxyServerNameservers(yaml),
     subscriptionUserinfo: safeHeaderValue(response.headers.get("subscription-userinfo")),
     profileUpdateInterval: safeHeaderValue(response.headers.get("profile-update-interval")),
     profileWebPageUrl: safeProfileWebPageUrl(response.headers.get("profile-web-page-url")),

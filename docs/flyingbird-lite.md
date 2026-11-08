@@ -5,7 +5,7 @@
 ```text
 Clash Verge -> flyingbird.yuangod.cc.cd -> Cloudflare Worker
 -> FlyingBird 登录 -> 获取订阅 token -> 远程订阅响应
--> 签名校验和解密 -> Clash YAML
+-> 签名校验和解密 -> 替换节点 DNS -> Clash YAML
 ```
 
 本仓库只保留 Cloudflare Worker 版本，不再保留旧的本地运行流程或中间文件。
@@ -62,6 +62,7 @@ wrangler secret put FB_PASSWORD
 在项目根目录运行：
 
 ```powershell
+npm ci
 wrangler deploy
 ```
 
@@ -83,6 +84,7 @@ flyingbird.yuangod.cc.cd (custom domain)
 5. 通过 `SUBSCRIPTION_TLS`，用返回的 token 请求 `/v2/feed/download?access_key=...`。
 6. 校验 APXS 封装的版本、profile 和 purpose，以及尾部 Ed25519 签名。
 7. 使用 nonce 和 AAD 执行 AES-256-GCM 解密并校验 YAML。
-8. 转发 `subscription-userinfo`、`profile-update-interval` 和 `profile-web-page-url` 响应头。
+8. 将 `dns.proxy-server-nameserver` 替换为 `https://dns.alidns.com/dns-query` 和 `https://doh.pub/dns-query`。
+9. 转发 `subscription-userinfo`、`profile-update-interval` 和 `profile-web-page-url` 响应头。
 
 如果上游客户端更新后返回格式变化，需要同步更新 Worker 逻辑并重新部署。

@@ -30,7 +30,7 @@ sequenceDiagram
     FB-->>W: 订阅 token
     W->>FB: mTLS · GET /v2/feed/download<br/>access_key=订阅 token
     FB-->>W: APXS 封装 + 订阅响应头
-    W->>W: 校验 APXS 头 / Ed25519 签名<br/>AES-256-GCM 解密（nonce / AAD / tag）<br/>校验 Clash YAML
+    W->>W: 校验 APXS 头 / Ed25519 签名<br/>AES-256-GCM 解密（nonce / AAD / tag）<br/>校验 Clash YAML<br/>节点 DNS 改用公共 DoH
     W-->>CV: Clash YAML + 订阅响应头<br/>流量 / 到期 / 更新间隔
 ```
 
@@ -38,6 +38,7 @@ sequenceDiagram
 
 - **远程订阅**：Clash Verge 按普通远程订阅添加即可。
 - **在线刷新**：每次订阅更新都会由 Worker 获取最新上游数据。
+- **节点解析**：输出订阅的 `dns.proxy-server-nameserver` 使用阿里、腾讯 DoH（`https://dns.alidns.com/dns-query`、`https://doh.pub/dns-query`）。
 - **链接稳定**：更换上游账号时，可以保持 Clash Verge 中的订阅 URL 不变。
 - **凭据隔离**：账号邮箱、密码和访问 token 使用 Cloudflare Worker secrets 保存。
 - **部署轻量**：项目只包含一个 Worker 入口和 Wrangler 配置。
@@ -71,6 +72,7 @@ wrangler login
 ```bash
 git clone https://github.com/YuanzAAi/flying2sub.git
 cd flying2sub
+npm ci
 ```
 
 ### 3. 生成访问 token
@@ -249,6 +251,8 @@ wrangler deploy
 .
 ├── worker.js              # Cloudflare Worker 入口
 ├── wrangler.toml          # Worker 部署配置
+├── package.json           # YAML 解析依赖
+├── package-lock.json      # 依赖锁文件
 ├── README.md
 ├── docs/
 │   └── flyingbird-lite.md # 维护说明
