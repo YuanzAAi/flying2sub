@@ -62,7 +62,6 @@ wrangler secret put FB_PASSWORD
 在项目根目录运行：
 
 ```powershell
-npm ci
 wrangler deploy
 ```
 

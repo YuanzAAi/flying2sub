@@ -3,4 +3,3 @@
 .wrangler/
 .DS_Store
 access-token.txt
-node_modules/

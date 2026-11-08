@@ -72,7 +72,6 @@ wrangler login
 ```bash
 git clone https://github.com/YuanzAAi/flying2sub.git
 cd flying2sub
-npm ci
 ```
 
 ### 3. 生成访问 token
@@ -251,8 +250,6 @@ wrangler deploy
 .
 ├── worker.js              # Cloudflare Worker 入口
 ├── wrangler.toml          # Worker 部署配置
-├── package.json           # YAML 解析依赖
-├── package-lock.json      # 依赖锁文件
 ├── README.md
 ├── docs/
 │   └── flyingbird-lite.md # 维护说明

@@ -1,5 +1,3 @@
-import { parse, stringify } from "yaml";
-
 const APP_HEADERS = {
   "User-Agent": "ua.net.fbclient.app.apex/v7.2.5",
   Accept: "application/json",
@@ -154,16 +152,40 @@ function looksLikeYaml(text) {
 }
 
 function replaceProxyServerNameservers(yaml) {
-  const profile = parse(yaml);
-  if (!profile?.dns?.["proxy-server-nameserver"]) return yaml;
-  profile.dns = {
-    ...profile.dns,
-    "proxy-server-nameserver": [
-      "https://dns.alidns.com/dns-query",
-      "https://doh.pub/dns-query",
-    ],
-  };
-  return stringify(profile, { lineWidth: 0 });
+  const lines = yaml.split(/\r?\n/);
+  let inDns = false;
+  let childIndent = null;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!inDns) {
+      inDns = /^dns:[ \t]*(?:#.*)?$/.test(line);
+      continue;
+    }
+    if (/^[^ \t#]/.test(line)) break;
+    if (/^[ \t]*(?:#.*)?$/.test(line)) continue;
+    const indent = line.match(/^[ \t]+/)[0];
+    childIndent ??= indent;
+    if (indent !== childIndent || !/^proxy-server-nameserver:[ \t]*(?:#.*)?$/.test(line.slice(indent.length))) continue;
+    let end = index + 1;
+    while (end < lines.length && (
+      /^[ \t]*(?:#.*)?$/.test(lines[end]) ||
+      lines[end].startsWith(`${indent} `) ||
+      lines[end].startsWith(`${indent}-`)
+    )) end += 1;
+    const body = lines.slice(index + 1, end);
+    const isComment = (value) => /^[ \t]*(?:#.*)?$/.test(value);
+    const entries = body.filter((value) => !isComment(value));
+    const isUrl = (value) => /^[ \t]+-[ \t]+(?:https?:\/\/[^\s"']*[^\s"':]|"https?:\/\/[^\s"]+"|'https?:\/\/[^\s']+')[ \t]*(?:#.*)?$/.test(value);
+    if (!entries.length || entries.some((value) => !isUrl(value))) return yaml;
+    lines.splice(index, end - index,
+      `${indent}proxy-server-nameserver:`,
+      `${indent}  - https://dns.alidns.com/dns-query`,
+      `${indent}  - https://doh.pub/dns-query`,
+      ...body.filter(isComment),
+    );
+    return lines.join(yaml.includes("\r\n") ? "\r\n" : "\n");
+  }
+  return yaml;
 }
 
 function prefixedBytes(prefix, data) {
