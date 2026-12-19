@@ -1,6 +1,4 @@
-# flying2sub
-
-[由于不再使用flyingbird，本项目已停止维护]
+# flying2sub [由于不再使用flyingbird，本项目已停止维护]
 
 把 FlyingBird 账号转换为 Clash Verge 可直接订阅的远程链接，由 Cloudflare Worker 在线刷新并返回 Clash YAML。
 
